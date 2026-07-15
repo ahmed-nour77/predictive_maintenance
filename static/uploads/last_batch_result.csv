@@ -1,0 +1,21 @@
+UDI,Product ID,Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min],TWF,HDF,PWF,OSF,RNF,Machine failure,Failure_Probability_%,Prediction,Risk_Level,Failure_Type,Recommendation
+1,M00000,M,296.23,307.43,1388,46.02,53,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+2,L00001,L,302.26,312.61,1413,24.57,188,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+3,M00002,M,302.37,312.27,1254,45.43,176,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+4,M00003,M,299.05,310.79,1493,38.98,67,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+5,L00004,L,301.04,311.06,1452,40.97,78,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+6,H00005,H,299.57,310.51,1828,49.59,116,0,0,1,0,0,1,93.63,Failure,High Risk,Power Failure,URGENT: Inspect motor load and power supply. Verify torque/speed are within rated operating envelope. Consider halting operation until inspected.
+7,M00006,M,300.48,312.44,1655,31.79,175,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+8,M00007,M,297.71,308.54,1407,39.75,246,0,0,0,0,0,0,1.42,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+9,L00008,L,301.24,310.25,1200,43.03,252,0,0,0,0,0,0,4.21,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+10,L00009,L,296.72,305.48,1089,37.01,174,0,0,0,0,0,0,0.07,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+11,L00010,L,296.34,306.04,1315,47.17,104,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+12,H00011,H,299.76,310.47,1260,43.3,27,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+13,M00012,M,299.58,310.02,1563,34.2,155,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+14,M00013,M,300.54,312.75,1474,52.61,127,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+15,L00014,L,298.7,309.14,1503,45.62,170,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+16,L00015,L,303.77,313.44,1329,31.57,244,0,0,0,0,0,0,1.12,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+17,L00016,L,300.32,309.19,1527,31.47,42,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+18,L00017,L,300.47,311.65,1244,37.8,94,0,0,0,0,0,0,0.06,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+19,M00018,M,300.39,310.39,1484,44.47,151,0,0,0,0,0,0,0.0,Healthy,Healthy,No Failure Expected,No action required. Continue routine monitoring schedule.
+20,M00019,M,302.01,310.5,1649,17.87,94,0,0,1,0,0,1,99.85,Failure,High Risk,Power Failure,URGENT: Inspect motor load and power supply. Verify torque/speed are within rated operating envelope. Consider halting operation until inspected.

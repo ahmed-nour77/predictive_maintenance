@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictive Maintenance System</title>
+<style>
+/* =========================================================================
+   Predictive Maintenance Dashboard — Design System
+   Industrial control-room / HMI panel. Dark graphite base,
+   teal + violet accent duo, amber/red/green reserved for machine status.
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+:root {
+  --void: #070a11;
+  --panel: #121926;
+  --panel-raised: #182236;
+  --border: #253048;
+  --border-bright: #34456a;
+
+  --accent: #2dd4bf;
+  --accent-2: #8b5cf6;
+  --accent-dim: #1a3d38;
+  --accent-glow: rgba(45, 212, 191, 0.30);
+
+  --text-primary: #f1f5fb;
+  --text-muted: #9aa6bd;
+  --text-faint: #62708c;
+
+  --healthy: #22c55e;
+  --healthy-dim: rgba(34, 197, 94, 0.15);
+  --warning: #eab308;
+  --warning-dim: rgba(234, 179, 8, 0.15);
+  --danger: #ef4444;
+  --danger-dim: rgba(239, 68, 68, 0.15);
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--void);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: 17px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+body { position: relative; }
+
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 1300px 650px at 15% -10%, rgba(45,212,191,0.10), transparent),
+    radial-gradient(ellipse 1000px 550px at 100% 0%, rgba(139,92,246,0.08), transparent),
+    radial-gradient(ellipse 900px 500px at 50% 110%, rgba(45,212,191,0.05), transparent);
+  animation: driftGlow 18s ease-in-out infinite alternate;
+}
+
+@keyframes driftGlow {
+  0%   { transform: translate(0,0) scale(1); }
+  100% { transform: translate(-2%, 2%) scale(1.05); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+::selection { background: var(--accent-glow); }
+a { color: var(--accent); }
+
+button:focus-visible, input:focus-visible, select:focus-visible, .tab-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  position: relative; z-index: 1;
+  max-width: 1440px; margin: 0 auto;
+  padding: 26px 28px 72px;
+  animation: shellIn 0.6s ease both;
+}
+
+@keyframes shellIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 26px;
+  background: linear-gradient(180deg, var(--panel-raised), var(--panel));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 26px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  position: relative; overflow: hidden;
+}
+
+.topbar::after {
+  content: '';
+  position: absolute; top: 0; left: -40%; width: 40%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(45,212,191,0.08), transparent);
+  animation: sheen 6s ease-in-out infinite;
+}
+
+@keyframes sheen {
+  0%   { left: -40%; }
+  50%  { left: 120%; }
+  100% { left: 120%; }
+}
+
+.brand { display: flex; align-items: center; gap: 16px; }
+
+.brand-mark {
+  width: 50px; height: 50px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-weight: 800; color: #06231f;
+  font-size: 18px;
+  box-shadow: 0 0 0 1px rgba(45,212,191,0.35), 0 6px 20px rgba(45,212,191,0.25);
+  animation: markFloat 4s ease-in-out infinite;
+}
+
+@keyframes markFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-3px) rotate(-2deg); }
+}
+
+.brand-text .eyebrow {
+  font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.16em;
+  color: var(--text-faint); text-transform: uppercase;
+}
+
+.brand-text h1 {
+  font-family: var(--font-display); font-size: 26px; margin: 4px 0 0;
+  font-weight: 700; letter-spacing: -0.01em;
+  background: linear-gradient(90deg, var(--text-primary), var(--accent));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+.model-chip {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-mono); font-size: 14px; color: var(--text-muted);
+  background: var(--panel); border: 1px solid var(--border);
+  padding: 10px 18px; border-radius: 999px;
+}
+
+.model-chip .dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--healthy); box-shadow: 0 0 10px var(--healthy);
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); }
+}
+
+.model-chip b { color: var(--text-primary); font-weight: 700; }
+
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
+
+.tab-btn {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700;
+  color: var(--text-muted); background: none; border: none;
+  padding: 14px 22px; cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: color 0.2s, transform 0.2s;
+  position: relative;
+}
+
+.tab-btn:hover { color: var(--text-primary); transform: translateY(-1px); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn.active::after {
+  content: ''; position: absolute; bottom: -3px; left: 0; right: 0; height: 3px;
+  background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); border-radius: 2px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.35s ease; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 26px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+
+.panel:hover { border-color: var(--border-bright); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+
+.panel-title {
+  font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-muted);
+  margin: 0 0 20px; display: flex; align-items: center; gap: 10px;
+}
+
+.panel-title::before {
+  content: ''; width: 4px; height: 16px;
+  background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  border-radius: 3px; display: inline-block;
+}
+
+.predict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+@media (max-width: 900px) { .predict-grid { grid-template-columns: 1fr; } }
+
+.field { margin-bottom: 20px; }
+
+.field label {
+  display: flex; justify-content: space-between; font-size: 14px;
+  color: var(--text-muted); margin-bottom: 8px; font-family: var(--font-mono); font-weight: 500;
+}
+.field label .unit { color: var(--text-faint); }
+
+.field input[type="number"], .field select {
+  width: 100%; background: var(--panel-raised); border: 1px solid var(--border);
+  color: var(--text-primary); font-family: var(--font-mono); font-size: 16px;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.field input[type="number"]:focus, .field select:focus {
+  border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow);
+  outline: none; transform: translateY(-1px);
+}
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.slider-row { display: flex; align-items: center; gap: 14px; }
+.slider-row input[type="range"] { flex: 1; accent-color: var(--accent); height: 6px; cursor: pointer; }
+.slider-row .val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; min-width: 64px; text-align: right; color: var(--accent); }
+
+.btn-predict {
+  width: 100%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  background-size: 200% 200%;
+  color: #06120f; border: none;
+  font-family: var(--font-display); font-weight: 800; font-size: 18px;
+  padding: 17px; border-radius: var(--radius-sm); cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: transform 0.15s, box-shadow 0.2s, background-position 0.5s;
+  box-shadow: 0 6px 26px rgba(45,212,191,0.25);
+  animation: gradientShift 6s ease infinite;
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.btn-predict:hover { transform: translateY(-2px) scale(1.01); box-shadow: 0 10px 34px rgba(45,212,191,0.35); }
+.btn-predict:active { transform: translateY(0) scale(0.99); }
+.btn-predict:disabled { opacity: 0.6; cursor: wait; }
+
+.gauge-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 6px; animation: fadeIn 0.4s ease; }
+
+.gauge-readout { font-family: var(--font-mono); font-size: 52px; font-weight: 800; margin-top: -50px; text-shadow: 0 0 24px currentColor; }
+.gauge-sub { font-family: var(--font-mono); font-size: 14px; color: var(--text-muted); margin-top: 4px; letter-spacing: 0.05em; }
+
+.risk-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 800; font-size: 15px;
+  letter-spacing: 0.04em; padding: 10px 20px; border-radius: 999px;
+  margin-top: 18px; text-transform: uppercase;
+  animation: badgeIn 0.4s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes badgeIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+
+.risk-badge.healthy { background: var(--healthy-dim); color: var(--healthy); border: 1px solid var(--healthy); box-shadow: 0 0 20px rgba(34,197,94,0.15); }
+.risk-badge.warning { background: var(--warning-dim); color: var(--warning); border: 1px solid var(--warning); box-shadow: 0 0 20px rgba(234,179,8,0.15); }
+.risk-badge.high-risk {
+  background: var(--danger-dim); color: var(--danger); border: 1px solid var(--danger);
+  animation: badgeIn 0.4s cubic-bezier(.34,1.56,.64,1), alarmPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes alarmPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(239,68,68,0.15); } 50% { box-shadow: 0 0 30px rgba(239,68,68,0.4); }
+}
+
+.result-empty { color: var(--text-faint); font-family: var(--font-mono); font-size: 15px; text-align: center; padding: 60px 12px; line-height: 1.7; }
+
+.result-details { margin-top: 22px; display: grid; gap: 14px; }
+
+.detail-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; background: var(--panel-raised); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); transition: border-color 0.2s, transform 0.15s;
+}
+.detail-row:hover { border-color: var(--border-bright); transform: translateX(2px); }
+.detail-row .label { font-size: 14px; color: var(--text-muted); font-family: var(--font-mono); }
+.detail-row .value { font-size: 15.5px; font-weight: 700; text-align: right; max-width: 60%; }
+
+.recommendation-box {
+  padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-bright);
+  background: var(--panel-raised); font-size: 15px; line-height: 1.6; margin-top: 6px;
+}
+
+.shap-img { width: 100%; border-radius: var(--radius-sm); margin-top: 8px; border: 1px solid var(--border); background: #fff; }
+
+.btn-secondary {
+  background: var(--panel-raised); border: 1px solid var(--border-bright); color: var(--text-primary);
+  font-family: var(--font-mono); font-size: 14px; font-weight: 600;
+  padding: 11px 16px; border-radius: var(--radius-sm); cursor: pointer;
+  transition: border-color 0.2s, color 0.2s, transform 0.15s;
+}
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+.dropzone {
+  border: 2px dashed var(--border-bright); border-radius: var(--radius);
+  padding: 48px 20px; text-align: center; cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+  font-family: var(--font-mono); font-size: 15px; color: var(--text-muted);
+}
+.dropzone:hover, .dropzone.dragover { border-color: var(--accent); background: var(--accent-dim); color: var(--text-primary); transform: scale(1.01); }
+.dropzone svg { margin-bottom: 12px; opacity: 0.75; }
+
+.batch-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 24px 0; }
+@media (max-width: 700px) { .batch-summary { grid-template-columns: repeat(2, 1fr); } }
+
+.stat-card {
+  background: var(--panel-raised); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 18px; text-align: center; transition: transform 0.2s, border-color 0.2s;
+}
+.stat-card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.stat-card .num { font-family: var(--font-mono); font-size: 30px; font-weight: 800; }
+.stat-card .lbl { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 12px; }
+table.data-table th {
+  text-align: left; padding: 12px 14px; font-family: var(--font-mono);
+  color: var(--text-muted); border-bottom: 1px solid var(--border-bright);
+  text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.05em;
+  position: sticky; top: 0; background: var(--panel);
+}
+table.data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); font-family: var(--font-mono); }
+table.data-table tr { transition: background 0.15s; }
+table.data-table tr:hover td { background: var(--panel-raised); }
+.table-scroll { max-height: 440px; overflow: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+
+.pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.pill.healthy { background: var(--healthy-dim); color: var(--healthy); }
+.pill.warning { background: var(--warning-dim); color: var(--warning); }
+.pill.high-risk { background: var(--danger-dim); color: var(--danger); }
+
+.panel-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+
+.history-empty { text-align: center; color: var(--text-faint); font-family: var(--font-mono); padding: 48px; font-size: 15px; }
+
+.hidden { display: none !important; }
+
+.spinner {
+  width: 18px; height: 18px; border-radius: 50%;
+  border: 2px solid rgba(6,35,31,0.3); border-top-color: #06231f;
+  display: inline-block; margin-right: 10px; vertical-align: -4px;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--panel-raised); border: 1px solid var(--border-bright);
+  padding: 14px 20px; border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: 14.5px;
+  box-shadow: 0 10px 34px rgba(0,0,0,0.45);
+  z-index: 100; animation: toastIn 0.25s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+.toast.error { border-color: var(--danger); color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PM</div>
+      <div class="brand-text">
+        <div class="eyebrow">Industrial Operations</div>
+        <h1>Predictive Maintenance System</h1>
+      </div>
+    </div>
+    <div class="model-chip">
+      <span class="dot"></span>
+      Model: <b>{{ model_name }}</b>
+      &nbsp;·&nbsp; ROC-AUC <b>{{ (model_metrics.roc_auc or 0) }}</b>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-predict">Predict</button>
+    <button class="tab-btn" data-tab="tab-batch">Batch Upload</button>
+    <button class="tab-btn" data-tab="tab-history">History</button>
+  </div>
+
+  <div id="tab-predict" class="tab-panel active">
+    <div class="predict-grid">
+
+      <div class="panel">
+        <div class="panel-title">Machine Sensor Readings</div>
+        <form id="predict-form">
+          <div class="field">
+            <label for="f-type">Product Quality Type</label>
+            <select id="f-type">
+              <option value="L">L — Low</option>
+              <option value="M" selected>M — Medium</option>
+              <option value="H">H — High</option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>Air Temperature <span class="unit">K</span></label>
+              <input type="number" step="0.1" id="f-air-temp" value="300.0" required>
+            </div>
+            <div class="field">
+              <label>Process Temperature <span class="unit">K</span></label>
+              <input type="number" step="0.1" id="f-process-temp" value="310.0" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-rot-speed">Rotational Speed <span class="unit">rpm — <span class="val" data-for="f-rot-speed">1500</span></span></label>
+            <div class="slider-row">
+              <input type="range" id="f-rot-speed" min="1000" max="2900" step="10" value="1500">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-torque">Torque <span class="unit">Nm — <span class="val" data-for="f-torque">40</span></span></label>
+            <div class="slider-row">
+              <input type="range" id="f-torque" min="3" max="77" step="1" value="40">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-tool-wear">Tool Wear <span class="unit">min — <span class="val" data-for="f-tool-wear">100</span></span></label>
+            <div class="slider-row">
+              <input type="range" id="f-tool-wear" min="0" max="260" step="1" value="100">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-predict" id="btn-predict">Predict Failure</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Prediction Result</div>
+        <div id="result-panel">
+          <div class="result-empty">
+            Enter machine sensor readings and click<br>"Predict Failure" to see results here.
+          </div>
+        </div>
+        <div id="gauge-holder" style="display:none;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="tab-batch" class="tab-panel">
+    <div class="panel">
+      <div class="panel-title">Batch Prediction — Upload CSV</div>
+      <p style="color:var(--text-muted); font-size:14px; margin-top:-8px;">
+        CSV must include columns: <code>Type, Air temperature [K], Process temperature [K],
+        Rotational speed [rpm], Torque [Nm], Tool wear [min]</code>
+      </p>
+      <div class="dropzone" id="dropzone">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 16V4M12 4l-4 4M12 4l4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        <div>Drag & drop a CSV file here, or click to browse</div>
+        <input type="file" id="file-input" accept=".csv" class="hidden">
+      </div>
+      <div id="batch-results" style="margin-top:22px;"></div>
+    </div>
+  </div>
+
+  <div id="tab-history" class="tab-panel">
+    <div class="panel">
+      <div class="panel-actions">
+        <div class="panel-title" style="margin:0;">Prediction History</div>
+        <button class="btn-secondary" id="btn-clear-history">Clear History</button>
+      </div>
+      <div id="history-container"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+    if (btn.dataset.tab === "tab-history") loadHistory();
+  });
+});
+
+document.querySelectorAll("input[type='range']").forEach(slider => {
+  const out = document.querySelector(`.val[data-for="${slider.id}"]`);
+  const sync = () => { if (out) out.textContent = slider.value; };
+  slider.addEventListener("input", sync);
+  sync();
+});
+
+function drawGauge(probability) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const cx = 140, cy = 140, r = 108;
+
+  function polar(angleDeg, radius) {
+    const a = (angleDeg * Math.PI) / 180;
+    return [cx + radius * Math.cos(a), cy - radius * Math.sin(a)];
+  }
+
+  function arcPath(a1, a2, radius) {
+    const [x1, y1] = polar(a1, radius);
+    const [x2, y2] = polar(a2, radius);
+    const largeArc = Math.abs(a1 - a2) > 180 ? 1 : 0;
+    return `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 0 ${x2} ${y2}`;
+  }
+
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 280 165");
+  svg.setAttribute("width", "280");
+  svg.setAttribute("height", "165");
+
+  const zones = [
+    { from: 0, to: 30, color: "#22c55e" },
+    { from: 30, to: 60, color: "#eab308" },
+    { from: 60, to: 100, color: "#ef4444" },
+  ];
+  zones.forEach(z => {
+    const a1 = 180 - (z.from / 100) * 180;
+    const a2 = 180 - (z.to / 100) * 180;
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", arcPath(a1, a2, r));
+    path.setAttribute("stroke", z.color);
+    path.setAttribute("stroke-width", "16");
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke-linecap", "butt");
+    path.setAttribute("opacity", "0.9");
+    svg.appendChild(path);
+  });
+
+  [0, 25, 50, 75, 100].forEach(v => {
+    const a = 180 - (v / 100) * 180;
+    const [tx, ty] = polar(a, r + 24);
+    const text = document.createElementNS(svgNS, "text");
+    text.setAttribute("x", tx);
+    text.setAttribute("y", ty + 4);
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("font-family", "JetBrains Mono, monospace");
+    text.setAttribute("font-size", "12");
+    text.setAttribute("fill", "#8391ad");
+    text.textContent = v;
+    svg.appendChild(text);
+  });
+
+  const needleAngle = 180 - (Math.min(Math.max(probability, 0), 100) / 100) * 180;
+  const [nx, ny] = polar(needleAngle, r - 18);
+  const needle = document.createElementNS(svgNS, "line");
+  needle.setAttribute("x1", cx);
+  needle.setAttribute("y1", cy);
+  needle.setAttribute("x2", nx);
+  needle.setAttribute("y2", ny);
+  needle.setAttribute("stroke", "#f1f5fb");
+  needle.setAttribute("stroke-width", "4");
+  needle.setAttribute("stroke-linecap", "round");
+  needle.style.transition = "all 0.7s cubic-bezier(.34,1.56,.64,1)";
+  svg.appendChild(needle);
+
+  const hub = document.createElementNS(svgNS, "circle");
+  hub.setAttribute("cx", cx);
+  hub.setAttribute("cy", cy);
+  hub.setAttribute("r", "8");
+  hub.setAttribute("fill", "#2dd4bf");
+  hub.setAttribute("stroke", "#8b5cf6");
+  hub.setAttribute("stroke-width", "2");
+  svg.appendChild(hub);
+
+  return svg;
+}
+
+const form = document.getElementById("predict-form");
+const resultPanel = document.getElementById("result-panel");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById("btn-predict");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Analyzing sensors…';
+
+  const payload = {
+    type: document.getElementById("f-type").value,
+    air_temp: parseFloat(document.getElementById("f-air-temp").value),
+    process_temp: parseFloat(document.getElementById("f-process-temp").value),
+    rot_speed: parseFloat(document.getElementById("f-rot-speed").value),
+    torque: parseFloat(document.getElementById("f-torque").value),
+    tool_wear: parseFloat(document.getElementById("f-tool-wear").value),
+  };
+
+  try {
+    const res = await fetch("/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Prediction failed.");
+    renderResult(data.result);
+  } catch (err) {
+    showToast(err.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = "Predict Failure";
+  }
+});
+
+function renderResult(r) {
+  const gaugeHolder = document.getElementById("gauge-holder");
+  gaugeHolder.innerHTML = "";
+  gaugeHolder.appendChild(drawGauge(r.failure_probability));
+
+  resultPanel.innerHTML = `
+    <div class="gauge-wrap">
+      <div id="gauge-holder-inner"></div>
+      <div class="gauge-readout" style="color:${r.risk_color}">${r.failure_probability}%</div>
+      <div class="gauge-sub">Failure Probability</div>
+      <div class="risk-badge ${r.risk_class}">${r.risk_level}</div>
+    </div>
+    <div class="result-details">
+      <div class="detail-row"><span class="label">Prediction</span><span class="value">${r.prediction}</span></div>
+      <div class="detail-row"><span class="label">Failure Type</span><span class="value">${r.failure_type}</span></div>
+      <div class="detail-row"><span class="label">Model Confidence</span><span class="value">${r.confidence}%</span></div>
+      <div class="detail-row"><span class="label">Model Used</span><span class="value">${r.model_name}</span></div>
+      <div>
+        <div class="detail-row" style="display:block;">
+          <span class="label">Maintenance Recommendation</span>
+        </div>
+        <div class="recommendation-box">${r.recommendation}</div>
+      </div>
+      ${r.shap_chart ? `
+      <div>
+        <span class="label" style="font-family:var(--font-mono);font-size:14px;color:var(--text-muted);">Why the model decided this — SHAP</span>
+        <img class="shap-img" src="data:image/png;base64,${r.shap_chart}" alt="SHAP explanation chart"/>
+      </div>` : ""}
+      <button class="btn-secondary" id="btn-download-single">⭳ Download this report (CSV)</button>
+    </div>
+  `;
+  document.getElementById("gauge-holder-inner").replaceWith(drawGauge(r.failure_probability));
+
+  document.getElementById("btn-download-single").addEventListener("click", () => {
+    window.location.href = `/download_single/${r.history_id}`;
+  });
+}
+
+async function loadHistory() {
+  const container = document.getElementById("history-container");
+  container.innerHTML = '<div class="history-empty">Loading…</div>';
+  try {
+    const res = await fetch("/history");
+    const data = await res.json();
+    const rows = data.history || [];
+    if (rows.length === 0) {
+      container.innerHTML = '<div class="history-empty">No predictions yet. Run a prediction from the "Predict" tab to see it here.</div>';
+      return;
+    }
+    const riskClass = lvl => lvl === "Healthy" ? "healthy" : (lvl === "Warning" ? "warning" : "high-risk");
+    container.innerHTML = `
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr>
+            <th>Time</th><th>Type</th><th>Air K</th><th>Proc K</th><th>RPM</th><th>Torque</th><th>Wear</th>
+            <th>Prob %</th><th>Risk</th><th>Failure Type</th><th></th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${r.timestamp}</td>
+                <td>${r.type}</td>
+                <td>${r.air_temp}</td>
+                <td>${r.process_temp}</td>
+                <td>${r.rot_speed}</td>
+                <td>${r.torque}</td>
+                <td>${r.tool_wear}</td>
+                <td>${r.failure_probability}</td>
+                <td><span class="pill ${riskClass(r.risk_level)}">${r.risk_level}</span></td>
+                <td>${r.failure_type}</td>
+                <td><a href="/download_single/${r.id}" class="btn-secondary" style="text-decoration:none;">⭳</a></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    container.innerHTML = `<div class="history-empty">Failed to load history: ${err.message}</div>`;
+  }
+}
+
+document.getElementById("btn-clear-history").addEventListener("click", async () => {
+  if (!confirm("Clear all prediction history? This cannot be undone.")) return;
+  await fetch("/history/clear", { method: "POST" });
+  loadHistory();
+});
+
+const dropzone = document.getElementById("dropzone");
+const fileInput = document.getElementById("file-input");
+const batchResults = document.getElementById("batch-results");
+
+dropzone.addEventListener("click", () => fileInput.click());
+["dragover", "dragenter"].forEach(evt =>
+  dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add("dragover"); })
+);
+["dragleave", "drop"].forEach(evt =>
+  dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove("dragover"); })
+);
+dropzone.addEventListener("drop", e => {
+  if (e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    handleBatchUpload(e.dataTransfer.files[0]);
+  }
+});
+fileInput.addEventListener("change", () => {
+  if (fileInput.files.length) handleBatchUpload(fileInput.files[0]);
+});
+
+async function handleBatchUpload(file) {
+  if (!file.name.endsWith(".csv")) {
+    showToast("Please upload a .csv file.", true);
+    return;
+  }
+  batchResults.innerHTML = '<div class="history-empty">Processing batch predictions…</div>';
+  const formData = new FormData();
+  formData.append("csv_file", file);
+
+  try {
+    const res = await fetch("/batch_predict", { method: "POST", body: formData });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || "Batch prediction failed.");
+    renderBatchResults(data.summary, data.preview);
+  } catch (err) {
+    batchResults.innerHTML = `<div class="history-empty">${err.message}</div>`;
+  }
+}
+
+function renderBatchResults(summary, preview) {
+  const riskClass = lvl => lvl === "Healthy" ? "healthy" : (lvl === "Warning" ? "warning" : "high-risk");
+  batchResults.innerHTML = `
+    <div class="panel-actions">
+      <div class="panel-title" style="margin:0;">Batch Results (${summary.total_rows} machines)</div>
+      <button class="btn-secondary" id="btn-download-batch">⭳ Download full report (CSV)</button>
+    </div>
+    <div class="batch-summary">
+      <div class="stat-card"><div class="num">${summary.total_rows}</div><div class="lbl">Total Machines</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--healthy)">${summary.healthy_count}</div><div class="lbl">Healthy</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--warning)">${summary.warning_count}</div><div class="lbl">Warning</div></div>
+      <div class="stat-card"><div class="num" style="color:var(--danger)">${summary.high_risk_count}</div><div class="lbl">High Risk</div></div>
+    </div>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr>
+          <th>Type</th><th>Air K</th><th>Proc K</th><th>RPM</th><th>Torque</th><th>Wear</th>
+          <th>Prob %</th><th>Prediction</th><th>Risk</th><th>Failure Type</th>
+        </tr></thead>
+        <tbody>
+          ${preview.map(r => `
+            <tr>
+              <td>${r["Type"]}</td>
+              <td>${r["Air temperature [K]"]}</td>
+              <td>${r["Process temperature [K]"]}</td>
+              <td>${r["Rotational speed [rpm]"]}</td>
+              <td>${r["Torque [Nm]"]}</td>
+              <td>${r["Tool wear [min]"]}</td>
+              <td>${r["Failure_Probability_%"]}</td>
+              <td>${r["Prediction"]}</td>
+              <td><span class="pill ${riskClass(r["Risk_Level"])}">${r["Risk_Level"]}</span></td>
+              <td>${r["Failure_Type"]}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+    ${preview.length < summary.total_rows ? `<div style="font-size:13px;color:var(--text-faint);margin-top:10px;font-family:var(--font-mono);">Showing first ${preview.length} of ${summary.total_rows} rows — download the full CSV for all results.</div>` : ""}
+  `;
+  document.getElementById("btn-download-batch").addEventListener("click", () => {
+    window.location.href = "/download_batch";
+  });
+}
+
+function showToast(msg, isError = false) {
+  const t = document.createElement("div");
+  t.className = "toast" + (isError ? " error" : "");
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+document.getElementById("gauge-holder") && document.getElementById("gauge-holder").appendChild(drawGauge(0));
+</script>
+</body>
+</html>

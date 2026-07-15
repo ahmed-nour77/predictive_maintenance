@@ -1,0 +1,29 @@
+{
+  "best_model_name": "LightGBM",
+  "metrics": {
+    "model": "LightGBM",
+    "accuracy": 0.982,
+    "precision": 0.6905,
+    "recall": 0.8529,
+    "f1_score": 0.7632,
+    "roc_auc": 0.9855
+  },
+  "feature_order": [
+    "Type",
+    "Air_temperature_K",
+    "Process_temperature_K",
+    "Rotational_speed_rpm",
+    "Torque_Nm",
+    "Tool_wear_min",
+    "Temp_diff",
+    "Power_W",
+    "Wear_Torque_product",
+    "Speed_Torque_ratio",
+    "Temp_ratio"
+  ],
+  "type_map": {
+    "L": 0,
+    "M": 1,
+    "H": 2
+  }
+}
